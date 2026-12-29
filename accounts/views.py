@@ -1,3 +1,5 @@
+import logging
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
@@ -9,6 +11,24 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from .models import User
 from .tasks import verification
+
+
+logger = logging.getLogger(__name__)
+
+
+def send_verification(pk):
+    """Deliver during the request, even when no Celery worker is running."""
+    try:
+        verification(pk)
+    except OSError as exc:
+        # SMTP exceptions can contain addresses or provider response text.
+        logger.error(
+            "Verification email failed (%s, SMTP code %s)",
+            type(exc).__name__,
+            getattr(exc, "smtp_code", "unknown"),
+        )
+        return False
+    return True
 
 
 class Signup(UserCreationForm):
@@ -33,7 +53,17 @@ def signup(request):
             user.is_active = False
             user.pending = True
             user.save()
-            verification.delay(user.pk)
+            if not send_verification(user.pk):
+                return render(
+                    request,
+                    "message.html",
+                    {
+                        "title": "Account created",
+                        "body": "We couldn't send your verification email. "
+                        "Use Resend verification email on the sign-in page later.",
+                    },
+                    status=503,
+                )
             return render(
                 request,
                 "message.html",
@@ -79,7 +109,7 @@ def resend(request):
         pending=True,
     ).first()
     if user and not user.is_staff and cache.add(f"resend:{user.pk}", True, 300):
-        verification.delay(user.pk)
+        send_verification(user.pk)
     messages.info(request, "If verification is pending, check your email.")
     return redirect("login")
 
