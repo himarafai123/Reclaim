@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }}{% endblock %}
+{% block content %}
+  <div class="wrap detail">
+    <section>
+      <div class="big">{% include "cover.html" %}</div>
+      {% if item.photos.all|length > 1 %}
+        <div class="thumbs">
+          {% for photo in item.photos.all %}
+            <button>
+              <img src="{% url 'photo' photo.pk %}" alt="Photo {{ forloop.counter }}">
+            </button>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </section>
+    <section>
+      <span class="tag {{ item.kind }}"><i></i>{{ item.kind }}</span>
+      <h1>{{ item.title }}</h1>
+      <div class="meta">
+        <svg>
+          <use href="#i-map-pin" />
+        </svg>{{ item.town }}
+        <svg>
+          <use href="#i-calendar-days" />
+        </svg>{{ item.date|date:"F j, Y" }}
+      </div>
+      <p>{{ item.category }} · {{ item.colour }}</p>
+      <p>{{ item.description }}</p>
+      {% if item.sample %}
+        <div class="box"><b>Sample report</b><p>This example shows how a listing looks. Create a real report to receive responses and match suggestions.</p><a href="{% url 'create' %}">Report an item</a></div>
+      {% elif item.owner == user %}
+        <p>Status: {% if item.hidden %}Hidden by moderator{% else %}{{ item.state|capfirst }}{% endif %}</p>
+        <details>
+          <summary>Private handover details</summary>
+          <p>{{ item.handover }}</p>
+        </details>
+        {% if item.state == "open" and not item.hidden %}
+          <h2>Possible matches</h2>
+          {% for match in matches %}<a class="line" href="{% url 'detail' match.target.pk %}">{{ match.target.title }} · {{ match.target.town }} · {{ match.score }}/100</a>{% empty %}<p>We’ll notify you when a similar report appears.</p>{% endfor %}
+        {% endif %}
+        <h2>Responses</h2>
+        <p>{{ item.question }}</p>
+        {% for c in applications %}
+          <div class="box">
+            <b>{{ c.applicant.username }} · {{ c.status|capfirst }}</b>
+            <p>{{ c.answer }}</p>
+            {% if not item.hidden %}
+              {% if c.status == "pending" %}
+                <p>Approval reveals the handover instructions and closes other pending responses.</p>
+                <div class="inline">
+                  {% include "decision.html" with action="approve" label="Approve" %}
+                  {% include "decision.html" with action="decline" label="Decline" %}
+                </div>
+              {% elif c.status == "approved" %}
+                <a href="{% url 'thread' c.pk %}">Open private chat</a>
+                <div class="inline">
+                  {% include "decision.html" with action="return" label="Mark returned" %}
+                  {% include "decision.html" with action="cancel" label="Cancel approval" %}
+                </div>
+              {% elif c.status == "returned" %}<a href="{% url 'thread' c.pk %}">Message history</a>
+              {% endif %}
+            {% endif %}
+          </div>{% empty %}<p>No responses yet.</p>{% endfor %}
+        {% if item.state == "open" and not item.hidden %}
+          <details><summary>Close report</summary><p>This unlists the item permanently and closes pending responses.</p><form method="post" action="{% url 'close' item.pk %}">{% csrf_token %}<button>Confirm closure</button></form></details>
+        {% endif %}
+      {% elif not user.is_authenticated %}
+        <a class="btn" href="{% url 'login' %}?next={{ request.path }}">Sign in to respond</a>
+      {% elif claim %}
+        <div class="box"><b>Response {{ claim.status }}</b>{% if claim.status == "approved" or claim.status == "returned" %}<p>{{ item.handover }}</p><a href="{% url 'thread' claim.pk %}">Private chat</a>{% endif %}</div>
+      {% elif item.state == "open" and not item.hidden %}
+        <div class="box"><h2>{% if item.kind == "Lost" %}Found this item?{% else %}Is this yours?{% endif %}</h2><p>Your answer goes to the reporter. Avoid sharing personal data or payment information. You can respond once.</p>
+          <form method="post" action="{% url 'submit' item.pk %}">{% csrf_token %}<label>{{ item.question }}<textarea rows="3" name="answer" minlength="5" maxlength="500" required></textarea></label><button>Send response</button></form></div>
+      {% endif %}
+      {% if user.is_authenticated and item.owner != user and not item.sample %}
+        <details><summary>Report suspicious activity</summary><form method="post" action="{% url 'flag' item.pk %}">{% csrf_token %}<label>Reason<textarea name="reason" minlength="5" maxlength="400" required></textarea></label><button>Send to moderators</button></form></details>
+      {% endif %}
+    </section>
+  </div>
+{% endblock %}

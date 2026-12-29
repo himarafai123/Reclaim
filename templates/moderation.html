@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="wrap area">
+    <h1>Moderation</h1>
+    <p>Report totals exclude sample items.</p>
+    <div class="grid">{% for s in stats %}<article class="box">{{ s.state|capfirst }}<h2>{{ s.total }}</h2></article>{% endfor %}<article class="box">Claims<h2>{{ claim_count }}</h2></article></div>
+    <h2>Pending flags</h2>
+    {% for f in flags %}<div class="line"><a href="{% url 'detail' f.report.pk %}">{{ f.report.title }}</a><p>{{ f.author.username }} · {{ f.reason }}</p>
+      <form method="post" action="{% url 'review' f.report.pk %}">{% csrf_token %}<button name="action" value="hide">Hide report</button> <button class="ghost" name="action" value="dismiss">Dismiss flags</button></form></div>
+    {% empty %}<p>No outstanding flags.</p>{% endfor %}
+    <h2>Hidden reports</h2>
+    {% for item in hidden %}<div class="line"><a href="{% url 'detail' item.pk %}">{{ item.title }}</a><form method="post" action="{% url 'review' item.pk %}">{% csrf_token %}<button name="action" value="restore">Restore</button></form></div>{% empty %}<p>No hidden reports.</p>{% endfor %}
+    <h2>Recent activity</h2>
+    {% for event in events %}<div class="line">{{ event.created }} · {{ event.actor.username }} · {{ event.action }} · {{ event.report.title }}</div>{% endfor %}{% include "pagination.html" with page=events %}</div>
+{% endblock %}

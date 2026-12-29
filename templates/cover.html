@@ -1,0 +1,3 @@
+{% load static %}{% if item.sample %}<img class="{{ item.sample }}"
+                                          src="{% static 'demo/' %}{{ item.sample }}.jpg"
+                                          alt="{{ item.title }}">{% elif item.photos.all %}<img src="{% url 'photo' item.photos.all.0.pk %}" alt="{{ item.title }}">{% else %}<div class="placeholder"><svg><use href="#i-image" /></svg>{{ item.category }}</div>{% endif %}

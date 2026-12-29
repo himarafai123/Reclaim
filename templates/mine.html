@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="wrap area">
+    <h1>My reports</h1>
+    <p>Signed in as {{ user.username }}. Open a report for suggested matches and responses.</p>
+    <div class="grid">{% for item in items %}{% include "card.html" %}{% empty %}<div class="empty">You haven’t posted a report yet. <a href="{% url 'create' %}">Report an item</a></div>{% endfor %}</div>
+    {% include "pagination.html" with page=items %}
+    <h2>My responses</h2>
+    {% for c in claims %}
+      <div class="line">
+        <b>{{ c.report.title }}</b> · {{ c.status|capfirst }}
+        {% if c.report.hidden %} · Under review{% elif c.status == "approved" or c.status == "returned" %} · <a href="{% url 'thread' c.pk %}">Handover and messages</a>
+        {% elif c.report.state == "open" %} · <a href="{% url 'detail' c.report.pk %}">View report</a>{% endif %}
+      </div>
+    {% empty %}<p>Responses to other people’s reports will appear here.</p>{% endfor %}</div>
+{% endblock %}

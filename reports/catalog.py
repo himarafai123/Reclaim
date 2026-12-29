@@ -1,0 +1,28 @@
+TOWNS = {
+    "Colombo": [6.9271, 79.8612],
+    "Kandy": [7.2906, 80.6337],
+    "Galle": [6.0329, 80.2168],
+    "Negombo": [7.2083, 79.8358],
+    "Jaffna": [9.6615, 80.0255],
+    "Ella": [6.8667, 81.0466],
+    "Matara": [5.9549, 80.555],
+    "Kurunegala": [7.4863, 80.3647],
+    "Nuwara Eliya": [6.95, 80.789],
+    "Anuradhapura": [8.3122, 80.4037],
+    "Batticaloa": [7.71, 81.69],
+    "Trincomalee": [8.59, 81.21],
+    "Peradeniya": [7.26, 80.59],
+    "Hikkaduwa": [6.14, 80.1],
+    "Badulla": [6.99, 81.06],
+    "Other": None,
+}
+CATEGORIES = [
+    "Bags",
+    "Electronics",
+    "Keys",
+    "Accessories",
+    "Pets",
+    "Books",
+    "Clothing",
+    "Other",
+]

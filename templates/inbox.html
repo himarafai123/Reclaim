@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="panel wide">
+    <h1>Inbox</h1>
+    {% if alerts %}<form method="post" action="{% url 'read' %}">{% csrf_token %}<button class="ghost">Mark all read</button></form>{% endif %}
+    {% for n in alerts %}<a href="{{ n.link }}" class="line {% if n.read %}muted{% endif %}">{{ n.text }}<small>{{ n.created|timesince }} ago</small></a>{% empty %}<p>New matches, responses and messages will appear here.</p>{% endfor %}
+  </div>
+{% endblock %}

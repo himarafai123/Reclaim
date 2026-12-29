@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% load static %}
+{% block head %}
+  <link rel="stylesheet" href="{% static 'leaflet/leaflet.css' %}">
+  <script defer src="{% static 'leaflet/leaflet.js' %}"></script>
+{% endblock %}
+{% block content %}
+  <section class="hero">
+    <div class="wrap">
+      <div class="eyebrow"><span></span>Sri Lanka’s lost &amp; found</div>
+      <h1>Find what’s missing.</h1>
+      <p>Lost something or found an item? Start your search here.</p>
+      <form class="search" id="search" action="{% url 'home' %}">
+        <label>
+          <svg>
+            <use href="#i-search" />
+          </svg><input name="q"
+                       value="{{ request.GET.q }}"
+                       placeholder="Search items"
+                       maxlength="90"
+                       aria-label="Search items">
+        </label>
+        <label class="place"><svg><use href="#i-map-pin" /></svg><select name="town" aria-label="Town"><option value="">All locations</option>{% for town in towns %}<option {% if request.GET.town == town %}selected{% endif %}>{{ town }}</option>{% endfor %}</select></label>
+        <button>Search</button>
+      </form>
+    </div>
+  </section>
+  <section class="wrap board">
+    <div class="tools">
+      <div class="tabs">
+        <button name="kind"
+                value=""
+                form="search"
+                {% if not request.GET.kind %}class="active"{% endif %}>All items</button>
+        <button name="kind"
+                value="Lost"
+                form="search"
+                {% if request.GET.kind == 'Lost' %}class="active"{% endif %}><i></i>Lost</button>
+        <button name="kind"
+                value="Found"
+                form="search"
+                {% if request.GET.kind == 'Found' %}class="active"{% endif %}><i></i>Found</button>
+      </div>
+      <div class="right">
+        <button class="ghost" aria-label="Filters" data-open="filters"><svg><use href="#i-sliders-horizontal" /></svg>Filters{% if request.GET.category or request.GET.sort %} on{% endif %}</button>
+        <div class="switch">
+          <button class="active" id="gridButton" aria-label="Grid view">
+            <svg>
+              <use href="#i-layout-grid" />
+            </svg>
+          </button><button id="mapButton" aria-label="Map view">
+            <svg>
+              <use href="#i-map" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <dialog id="filters">
+      <button class="close" aria-label="Close">
+        <svg>
+          <use href="#i-x" />
+        </svg>
+      </button>
+      <h2>Filter items</h2>
+      <label>Category<select form="search" name="category"><option value="">All categories</option>{% for category in categories %}<option {% if request.GET.category == category %}selected{% endif %}>{{ category }}</option>{% endfor %}</select></label>
+      <label>Sort by<select name="sort" form="search"><option value="">Newest posts</option><option value="oldest"
+                                                                                                    {% if request.GET.sort == 'oldest' %}selected{% endif %}>Oldest posts</option><option value="date" {% if request.GET.sort == 'date' %}selected{% endif %}>Most recent event</option></select></label>
+      <button form="search">Apply filters</button>
+      <a href="/">Clear all</a>
+    </dialog>
+    <input type="hidden"
+           form="search"
+           name="kind"
+           value="{{ request.GET.kind }}"
+           id="kind">
+    <div class="heading"><h2>{% if request.GET.q or request.GET.kind or request.GET.category or request.GET.town %}Search results{% else %}Recent reports{% endif %}</h2><span>{{ page.paginator.count }} item{{ page.paginator.count|pluralize }}</span></div>
+    <div id="mapView" hidden><div id="map" data-url="{% static 'island.json' %}"></div><p>Showing approximate town centres for this page. Reports without a mapped town remain in grid view.</p></div>
+    <div class="grid" id="grid">
+      {% for item in page %}{% include "card.html" %}{% empty %}<div class="empty"><h2>No matching reports</h2><p>Try another location or post a report so someone can find you.</p><a href="/" class="ghost">Clear filters</a></div>{% endfor %}
+    </div>
+    {% include "pagination.html" %}
+    {{ towns|json_script:"towns" }}
+  </section>
+{% endblock %}

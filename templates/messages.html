@@ -1,0 +1,1 @@
+{% for m in chat %}<div class="bubble {% if user == m.sender %}own{% endif %}"><small>{{ m.sender.username }} · {{ m.created|date:"M j, H:i" }}</small>{{ m.body }}</div>{% empty %}<p>No messages yet.</p>{% endfor %}

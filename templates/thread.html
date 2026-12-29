@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+  <section class="panel wide">
+    <a href="{% url 'detail' claim.report.pk %}">{{ claim.report.title }}</a>
+    <h1>Private handover</h1>
+    <p>{{ claim.report.handover }}</p>
+    <small>Meet in a staffed public area. Never transfer money.</small>
+    <div id="chat" aria-live="polite">{% include "messages.html" %}</div>
+    {% if claim.status == "approved" %}
+      <form id="chatForm" action="{% url 'send' claim.pk %}" method="post">
+        {% csrf_token %}
+        <label>
+          Message<input name="body" required maxlength="800" autocomplete="off">
+        </label>
+        <button>Send</button>
+        <p id="failure" role="status"></p>
+      </form>
+    {% else %}<p>This handover is complete.</p>{% endif %}
+  </section>
+{% endblock %}

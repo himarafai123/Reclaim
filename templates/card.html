@@ -1,0 +1,17 @@
+<a class="card"
+   href="{% url 'detail' item.pk %}"
+   data-town="{{ item.town }}"
+   data-kind="{{ item.kind }}">
+  <div class="cover">
+    {% include "cover.html" %}
+    <span class="tag {{ item.kind }}"><i></i>{{ item.kind }}</span>
+  </div>
+  <div class="caption">
+    <h3>{{ item.title }}</h3>
+    <div class="meta">
+      <svg>
+        <use href="#i-map-pin" />
+      </svg>{{ item.town }}<span>{{ item.date|date:"M j" }}</span>
+    </div>
+  {% if item.sample %}<small>Sample report</small>{% elif items %}<small>{{ item.state|capfirst }}{% if item.hidden %} · Hidden{% endif %}{% if item.total %} · {{ item.total }} pending{% endif %}</small>{% endif %}</div>
+</a>

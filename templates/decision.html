@@ -1,0 +1,1 @@
+<form method="post" action="{% url 'decide' item.pk c.pk action %}">{% csrf_token %}<button {% if action == 'decline' or action == 'cancel' %}class="ghost"{% endif %}>{{ label }}</button></form>
