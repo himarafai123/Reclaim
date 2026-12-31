@@ -75,7 +75,7 @@ Use fictional data while testing. Photos, descriptions, town and item dates on o
 | docs/ | Architecture, data handling, deployment and asset sources |
 | .github/workflows/ | Migration checks and automated tests |
 
-Django 5.2 handles forms, sessions, CSRF and persistence. Django REST Framework exposes public report data. Leaflet displays OpenStreetMap tiles above a bundled local map of Sri Lanka. Channels delivers chat updates. Redis and Celery support shared messaging and asynchronous matching in the service-based setup.
+Django 5.2 handles forms, sessions, CSRF and persistence. Django REST Framework exposes public report data. Leaflet displays a bundled map of Sri Lanka derived from OpenStreetMap. The map includes major roads and town labels, with more street detail around supported towns. Channels delivers chat updates. Redis and Celery support shared messaging and asynchronous matching in the service-based setup.
 
 ## Tests and code checks
 
