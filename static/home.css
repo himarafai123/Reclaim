@@ -1106,3 +1106,4 @@ body:has(#sheet[open]){overflow:hidden}
 #sheet .detail{gap:clamp(18px,2.6vw,34px)}
 @media(max-width:760px){#sheet .detail{gap:10px}}
 @media(max-height:710px) and (max-width:760px){#sheet .detail{gap:6px}}
+.mapWarning{max-width:210px;background:#fffefa;color:#173830;padding:8px 10px;font:14px/1.35 DM,sans-serif}

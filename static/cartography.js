@@ -1,4 +1,4 @@
-// The bundled extract draws below network tiles, never on top of them.
+// Draw the bundled Sri Lanka extract directly. No third-party tile requests.
 let mapSource;
 async function readAtlas(){
  const bytes=Uint8Array.from(atob(atlasData),c=>c.charCodeAt(0));
@@ -23,9 +23,6 @@ function baseMap(map,towns){
  container.style.background="#c3e0ea";
  map.attributionControl.setPrefix(false);
  map.attributionControl.addAttribution('<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>');
- if(/^https?:$/.test(location.protocol)){
-   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:16,keepBuffer:1}).addTo(map);
- }
  const names=Object.entries(towns).filter(t=>t[1]).map(([n,[y,x]])=>[(x-80)*1e5,(y-7)*1e5,n,5]);
  mapSource ||=readAtlas();
  mapSource.then(({layers,labels})=>{
@@ -73,5 +70,14 @@ function baseMap(map,towns){
    container.dataset.drawn='yes';
   }
   map.on('moveend resize',render);render();
- }).catch(console.error);
+ }).catch(() => {
+   if(!container.isConnected)return;
+   const note=L.control({position:"topright"});
+   note.onAdd=()=>{
+     const label=L.DomUtil.create("div","leaflet-bar mapWarning");
+     label.textContent="Street map unavailable. Use the town names to browse reports.";
+     return label;
+   };
+   note.addTo(map);
+ });
 }
