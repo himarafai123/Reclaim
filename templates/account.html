@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="access wrap">
+  <section class="credentials">
+    <h1>{{ title }}</h1>
+    {% if signin %}
+      <p>Verified your email already? Just sign in below.</p>
+    {% elif signup %}
+      <p>Use an email you can open. We’ll send you a link to verify it before your first sign-in.</p>
+    {% elif confirming %}
+      <p>Confirm that <strong>{{ address }}</strong> is your email. You can then sign in and post reports.</p>
+    {% elif recover %}
+      <p>Enter the email you used to register. We’ll send your username and a password reset link if your account is verified.</p>
+    {% endif %}
+    {% if resetting and not validlink %}
+      <p>This link is invalid, expired or already used.</p>
+      <a href="{% url 'password_reset' %}">Request a new link</a>
+    {% else %}
+      <form method="post">
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+          {% if field.name == "remember" %}
+            <label class="remember">{{ field }} {{ field.label }}</label>
+          {% else %}
+            <div class="field">
+              <label for="{{ field.id_for_label }}">{% if field.name == "password2" or field.name == "new_password2" %}Confirm password{% else %}{{ field.label }}{% endif %}</label>
+              {{ field }}
+              {% if field.name == "password1" or field.name == "new_password1" %}<small id="{{ field.id_for_label }}_helptext">Use at least 12 characters. Avoid common passwords and personal details.</small>{% endif %}
+              {% if field.name == "username" and signup %}<small id="id_username_helptext">Choose a name without spaces or an @ sign.</small>{% endif %}
+              {{ field.errors }}
+            </div>
+          {% endif %}
+        {% endfor %}
+        {% if signin %}<a class="forgot" href="{% url 'password_reset' %}">Forgot your password?</a>{% endif %}
+        <button class="submit">{% if signup %}Create account and send email{% elif recover %}Send recovery email{% else %}{{ title }}{% endif %}</button>
+      </form>
+    {% endif %}
+    {% if signin %}<p class="switchAccount">New to Reclaim? <a href="{% url 'signup' %}">Create an account</a></p>
+    {% elif signup or recover %}<p class="switchAccount">Already registered? <a href="{% url 'login' %}">Sign in</a></p>{% endif %}
+    {% if signin or recover or signup %}{% include "resend.html" %}{% endif %}
+  </section>
+  <aside class="rail">
+    {% if signup or confirming %}
+      <h2>Verify your email once</h2>
+      <p>Open the link in your inbox within 24 hours, select <strong>Verify email</strong>, then sign in. You won’t need another link when you return.</p>
+    {% else %}
+      <h2>Picking up where you left off?</h2>
+      <p>Use your existing account to find your reports and messages. On a shared device, leave “Keep me signed in” unchecked and sign out when you finish.</p>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

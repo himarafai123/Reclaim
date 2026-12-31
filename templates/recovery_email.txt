@@ -1,0 +1,7 @@
+Your Reclaim username is {{ user.get_username }}.
+
+If you remember your password, sign in with that username. Otherwise, choose a new password using this link within one hour.
+
+{{ site_url }}{% url 'password_reset_confirm' uidb64=uid token=token %}
+
+If you did not request this email, you can ignore it. Your password has not changed.

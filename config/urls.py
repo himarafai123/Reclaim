@@ -2,6 +2,7 @@ from django.contrib.auth import views as auth
 from django.urls import path
 
 from accounts import views as accounts
+from accounts.recovery import RecoveryView, SignInView
 from claims import views as claims
 from reports import api, views
 
@@ -12,12 +13,26 @@ urlpatterns = [
     path("accounts/resend/", accounts.resend, name="resend"),
     path(
         "accounts/login/",
-        auth.LoginView.as_view(
-            template_name="form.html",
-            extra_context={"title": "Sign in", "signin": True},
-        ),
+        SignInView.as_view(),
         name="login",
     ),
+    path("accounts/recover/", RecoveryView.as_view(), name="password_reset"),
+    path("accounts/recover/sent/", auth.PasswordResetDoneView.as_view(
+        template_name="message.html",
+        extra_context={"title": "Check your inbox", "body": (
+            "If a verified account uses that address, we’ll email its username "
+            "and a password reset link. Check spam too. Allow five minutes before "
+            "requesting another link."
+        )},
+    ), name="password_reset_done"),
+    path("accounts/reset/<uidb64>/<token>/", auth.PasswordResetConfirmView.as_view(
+        template_name="account.html",
+        extra_context={"title": "Set a new password", "resetting": True},
+    ), name="password_reset_confirm"),
+    path("accounts/reset-complete/", auth.PasswordResetCompleteView.as_view(
+        template_name="message.html",
+        extra_context={"title": "Password updated", "body": "Sign in with your email and new password."},
+    ), name="password_reset_complete"),
     path("accounts/logout/", auth.LogoutView.as_view(), name="logout"),
     path("inbox/", accounts.inbox, name="inbox"),
     path("inbox/read/", accounts.read, name="read"),

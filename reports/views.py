@@ -1,3 +1,5 @@
+import json
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import login_required
@@ -20,7 +22,9 @@ from .tasks import match_report
 
 
 def browse(request):
-    page = Paginator(filtered(request.GET), 12).get_page(request.GET.get("page"))
+    results = filtered(request.GET)
+    totals = dict(results.order_by().values("town").annotate(total=Count("pk")).values_list("town", "total"))
+    page = Paginator(results, 12).get_page(request.GET.get("page"))
     query = request.GET.copy()
     query.pop("page", None)
     return render(
@@ -28,6 +32,8 @@ def browse(request):
         "browse.html",
         {
             "page": page,
+            "totals": totals,
+            "geometry": json.loads((settings.BASE_DIR / "static/island.json").read_text()),
             "towns": TOWNS,
             "categories": CATEGORIES,
             "query": query.urlencode(),
@@ -55,7 +61,7 @@ def photo(request, pk):
 
 def detail(request, pk):
     item = get_object_or_404(visible(request.user), pk=pk)
-    context = {"item": item}
+    context = {"item": item, "towns": TOWNS, "point": TOWNS.get(item.town)}
     if request.user == item.owner:
         context["matches"] = (
             item.suggestions.filter(target__hidden=False, target__state="open")
@@ -77,7 +83,7 @@ def create(request):
     form = (
         ReportForm(request.POST, request.FILES)
         if request.method == "POST"
-        else ReportForm()
+        else ReportForm(initial={"kind": request.GET.get("kind", "Lost")})
     )
     if form.is_valid():
         with transaction.atomic():

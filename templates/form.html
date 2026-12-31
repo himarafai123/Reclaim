@@ -13,8 +13,5 @@
                                                          accept="image/jpeg,image/png,image/webp"></label><small>JPEG, PNG or WebP. Up to 4 MB and 12 megapixels each.</small>{% endif %}
       <button>{% if upload %}Publish report{% else %}{{ title }}{% endif %}</button>
     </form>
-    {% if signin %}<p>New to Reclaim? <a href="{% url 'signup' %}">Create an account</a></p>
-      <details><summary>Resend verification email</summary><form method="post" action="{% url 'resend' %}">{% csrf_token %}<label>Email<input type="email" name="email" required></label><button>Resend</button></form></details>{% endif %}
-    {% if signup %}<p>Already registered? <a href="{% url 'login' %}">Sign in</a></p>{% endif %}
   </section>
 {% endblock %}
