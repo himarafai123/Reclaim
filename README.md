@@ -94,3 +94,7 @@ The tests cover email activation, login throttling, hidden reports, API privacy,
 - [Architecture, API and matching](docs/ARCHITECTURE.md)
 - [Docker setup and production checklist](docs/DEPLOYMENT.md)
 - [Assets and credits](docs/ASSETS.md)
+
+### Vercel design previews
+
+When VERCEL_ENV is preview, the WSGI and ASGI entry points isolate the preview from the production configuration. The design preview uses the repository's 12 fictional examples, serves local assets and allows only read-only pages. Sign-in, registration and recovery forms are disabled. The Vercel deployment and branch hostnames must be available through VERCEL_URL and VERCEL_BRANCH_URL. Test account operations separately in a configured staging environment.

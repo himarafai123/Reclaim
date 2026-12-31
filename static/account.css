@@ -29,3 +29,4 @@
 .mailStep .btn{margin-top:10px}
 @media(max-width:850px){.access{display:block;max-width:475px;margin:24px auto}.rail{display:none}}
 @media(prefers-reduced-motion:reduce){.rail:before{background-image:url(still.svg)}}
+.demoFields{border:0;padding:0;margin:0;min-width:0}

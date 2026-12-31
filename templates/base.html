@@ -36,6 +36,7 @@
       </div>
     </header>
     {% for message in messages %}<p role="status" class="notice">{{ message }}</p>{% endfor %}
+    {% if preview %}<p class="notice">Design preview · Sample listings only. Accounts and email are disabled.</p>{% endif %}
     <main>
       {% block content %}{% endblock %}
     </main>

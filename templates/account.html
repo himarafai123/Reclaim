@@ -18,7 +18,7 @@
       <a href="{% url 'password_reset' %}">Request a new link</a>
     {% else %}
       <form method="post">
-        {% csrf_token %}
+        {% if preview %}<fieldset disabled class="demoFields">{% else %}{% csrf_token %}{% endif %}
         {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
         {{ form.non_field_errors }}
         {% for field in form %}
@@ -36,7 +36,7 @@
         {% endfor %}
         {% if signin %}<a class="forgot" href="{% url 'password_reset' %}">Forgot your password?</a>{% endif %}
         <button class="submit">{% if signup %}Create account and send email{% elif recover %}Send recovery email{% else %}{{ title }}{% endif %}</button>
-      </form>
+      {% if preview %}</fieldset>{% endif %}</form>
     {% endif %}
     {% if signin %}<p class="switchAccount">New to Reclaim? <a href="{% url 'signup' %}">Create an account</a></p>
     {% elif signup or recover %}<p class="switchAccount">Already registered? <a href="{% url 'login' %}">Sign in</a></p>{% endif %}

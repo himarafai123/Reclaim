@@ -6,7 +6,10 @@ from channels.security.websocket import AllowedHostsOriginValidator
 from django.core.asgi import get_asgi_application
 from django.urls import path
 
-os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.production")
+if os.getenv("VERCEL_ENV") == "preview":
+    os.environ["DJANGO_SETTINGS_MODULE"] = "config.preview"
+else:
+    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.production")
 django_app = get_asgi_application()
 from claims.consumer import Updates  # noqa: E402
 
