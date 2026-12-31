@@ -13,5 +13,5 @@
         <use href="#i-map-pin" />
       </svg>{{ item.town }}<span>{{ item.date|date:"M j" }}</span>
     </div>
-  {% if item.sample %}<small>Sample report</small>{% elif items %}<small>{{ item.state|capfirst }}{% if item.hidden %} · Hidden{% endif %}{% if item.total %} · {{ item.total }} pending{% endif %}</small>{% endif %}</div>
+  {% if item.sample %}<small>Sample report</small>{% elif items %}<small>{{ item.state|capfirst }}{% if item.hidden %} · Hidden{% endif %}{% if item.total %} · {{ item.total }} pending{% endif %}</small>{% endif %}<span class="view-report">View report</span></div>
 </a>

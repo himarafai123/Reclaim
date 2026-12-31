@@ -14,72 +14,6 @@ if ($("#search")) {
   $("#search").onsubmit = (event) => {
     if (event.submitter?.name === "kind") $("#kind").disabled = true;
   };
-  const toggle = (map) => {
-    $("#grid").hidden = map;
-    $("#mapView").hidden = !map;
-    $("#gridButton").classList.toggle("active", !map);
-    $("#mapButton").classList.toggle("active", map);
-  };
-  $("#gridButton").onclick = () => toggle(false);
-  let map;
-  $("#mapButton").onclick = async () => {
-    toggle(true);
-    if (map) {
-      map.invalidateSize();
-      return;
-    }
-    const L = window.L;
-    const geometry = await fetch($("#map").dataset.url).then((r) => r.json());
-    map = L.map("map", {
-      minZoom: 6,
-      maxZoom: 12,
-      zoomSnap: 0.25,
-      maxBounds: [
-        [4, 77],
-        [12, 84],
-      ],
-    });
-    const country = L.geoJSON(geometry, {
-      style: {
-        fillColor: "#f4f1de",
-        fillOpacity: 1,
-        color: "#719c86",
-        weight: 1.5,
-      },
-      attribution: "Natural Earth",
-    }).addTo(map);
-    map.fitBounds(country.getBounds(), { padding: [28, 28] });
-    const towns = JSON.parse($("#towns").textContent);
-    const groups = new Map();
-    for (const card of document.querySelectorAll(".card")) {
-      const town = card.dataset.town;
-      if (!towns[town]) continue;
-      if (!groups.has(town)) groups.set(town, document.createElement("div"));
-      const link = document.createElement("a");
-      link.href = card.href;
-      link.className = "line";
-      link.textContent =
-        card.dataset.kind + " · " + card.querySelector("h3").textContent;
-      groups.get(town).append(link);
-    }
-
-    for (const [name, content] of groups) {
-      const label = document.createElement("b");
-      label.textContent = name;
-      content.prepend(label);
-      L.marker(towns[name], {
-        title: name,
-        icon: L.divIcon({
-          className: "marker",
-          html: String(content.children.length),
-          iconSize: [34, 34],
-        }),
-      })
-        .addTo(map)
-        .bindTooltip(name, { direction: "right" })
-        .bindPopup(content);
-    }
-  };
 }
 if ($("#chatForm")) {
   const chat = $("#chat"),
@@ -130,3 +64,38 @@ if ($("#chatForm")) {
     }
   };
 }
+
+const reveal = document.querySelector("#show-pass");
+if (reveal) {
+  const password = document.querySelector("#id_password");
+  reveal.parentElement.hidden = false;
+  reveal.addEventListener("change", () => {
+    password.type = reveal.checked ? "text" : "password";
+  });
+}
+
+const fitPhoto = document.querySelector(".fit-photo");
+if (fitPhoto) {
+  fitPhoto.hidden = false;
+  fitPhoto.addEventListener("click", () => {
+    const full = fitPhoto.closest(".big").classList.toggle("full");
+    fitPhoto.textContent = full ? "Fill frame" : "Show full photo";
+  });
+}
+
+document.querySelectorAll('.credentials input[type=password]').forEach(input => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'showPassword';
+  button.textContent = 'Show';
+  button.setAttribute('aria-controls', input.id);
+  button.setAttribute('aria-label', 'Show ' + input.labels[0].textContent.toLowerCase());
+  button.onclick = () => {
+    const visible = input.type === 'password';
+    input.type = visible ? 'text' : 'password';
+    input.classList.toggle('revealed', visible);
+    button.textContent = visible ? 'Hide' : 'Show';
+    button.setAttribute('aria-label', button.textContent + ' ' + input.labels[0].textContent.toLowerCase());
+  };
+  input.after(button);
+});

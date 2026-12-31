@@ -12,7 +12,7 @@
 </defs>
 <path fill="url(#sky)" d="M0 0H980V400H0Z"/>
 <circle cx="630" cy="115" r="76" fill="#f8ad63"/>
-<path d="M261 106Q327 100 365 104Q390 89 432 99Q458 77 489 95L589 106M645 83L730 77Q744 63 770 71Q792 49 833 70L948 83M513 139L638 134L741 139" fill="#fff9e4" opacity=".85"/>
+<g><animateTransform attributeName="transform" type="translate" values="0 0;-80 0;0 0" dur="42s" repeatCount="indefinite"/><path d="M261 106Q327 100 365 104Q390 89 432 99Q458 77 489 95L589 106M645 83L730 77Q744 63 770 71Q792 49 833 70L948 83M513 139L638 134L741 139" fill="#fff9e4" opacity=".85"/></g>
 <path fill="#b5c7ab" d="M0 220L268 134L314 156L384 115L425 112L465 130L480 128L555 157L592 146L629 163L695 128L728 125L769 103L834 119L980 62V400H0Z"/>
 <path fill="#85a997" d="M0 225L180 129L296 189L402 141L459 158L534 199L645 172L669 173L715 158L744 164L854 114L890 123L980 82V400H0Z"/>
 <path fill="#528778" d="M0 254L209 179Q345 174 479 222T788 196L980 110V400H0Z"/>
@@ -33,7 +33,7 @@
 <g fill="#1b5143"><use href="#grove" x="810" y="302"/><use href="#grove" x="765" y="333"/><use href="#grove" x="876" y="262"/><use href="#palm" transform="translate(874 263) scale(.93)"/><use href="#palm" transform="translate(949 229) scale(-.72 .72)"/></g>
 <path fill="#113e34" d="M0 400Q155 215 521 400ZM700 400L831 345L980 255V400Z"/>
 <g fill="#113e34"><use href="#grove" x="865" y="364"/><use href="#grove" x="913" y="318"/><use href="#palm" transform="translate(967 370) scale(-1.23 1.23)"/><use href="#palm" transform="translate(334 386) scale(-.68 .68)"/></g>
-<path d="M463 64q10 -2 16 6q4 -10 15 -12M527 85q6 -2 10 4q3 -7 8 -8M498 42q7 0 11 5q2 -7 10 -8" fill="none" stroke="#274d42" stroke-width="2.6" stroke-linecap="round"/>
+<g><animateTransform attributeName="transform" type="translate" values="0 0;95 -14;0 0" dur="22s" repeatCount="indefinite"/><path d="M463 64q10 -2 16 6q4 -10 15 -12M527 85q6 -2 10 4q3 -7 8 -8M498 42q7 0 11 5q2 -7 10 -8" fill="none" stroke="#274d42" stroke-width="2.6" stroke-linecap="round"/></g>
 <rect width="100%" height="100%" filter="url(#grain)" opacity=".105"/>
 <rect width="100%" height="100%" fill="url(#haze)"/>
 </svg>

@@ -6,8 +6,9 @@
     <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Lost and found in Sri Lanka{% endblock %} | Reclaim</title>
-    <link rel="stylesheet" href="{% static 'style.css' %}">
-    <script defer src="{% static 'app.js' %}"></script>
+    <link rel="stylesheet" href="{% static 'home.css' %}?v=5">
+    <link rel="stylesheet" href="{% static 'account.css' %}">
+    <script defer src="{% static 'app.js' %}?v=5"></script>
     {% block head %}{% endblock %}
   </head>
   <body>
@@ -16,13 +17,18 @@
       <div class="wrap bar">
         <a class="brand" href="{% url 'home' %}"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 37C13 31 5 24 5 17a15 15 0 1130 0c0 7-8 14-15 20Z" fill="currentColor" /><circle cx="20" cy="16" r="8" fill="#fff" /><circle cx="20" cy="16" r="4.4" fill="#ec915e" /></svg>Reclaim</a>
         <nav>
-          <a href="{% url 'home' %}" {% if page %}aria-current="page"{% endif %}>Browse</a>
+          {% if not user.is_authenticated %}
+          <a href="/#reports">Browse items</a>
+          <a href="/#nearby">Map</a>
+          <a href="/#guide">How it works</a>
+          {% else %}
+          <a href="{% url 'home' %}" {% if page or item %}aria-current="page"{% endif %}>Browse</a>
           <a href="{% url 'mine' %}"
-             {% if items or claims %}aria-current="page"{% endif %}>My reports</a>
+             {% if request.resolver_match.url_name == "mine" %}aria-current="page"{% endif %}>My reports</a>
           <a href="{% url 'inbox' %}"
-             {% if alerts %}aria-current="page"{% endif %}>Inbox</a>
+             {% if request.resolver_match.url_name == "inbox" %}aria-current="page"{% endif %}>Inbox</a>
           {% if user.is_staff %}<a href="{% url 'moderation' %}">Review</a>{% endif %}
-        </nav>
+        {% endif %}</nav>
         <div class="actions">
           {% if user.is_authenticated %}<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="text">Sign out</button></form>{% else %}<a href="{% url 'login' %}">Sign in</a>{% endif %}
           <a class="btn" href="{% url 'create' %}"><svg><use href="#i-plus" /></svg>Report item</a>
@@ -30,6 +36,7 @@
       </div>
     </header>
     {% for message in messages %}<p role="status" class="notice">{{ message }}</p>{% endfor %}
+    {% if preview %}<p class="notice">Design preview · Sample listings only. Accounts and email are disabled.</p>{% endif %}
     <main>
       {% block content %}{% endblock %}
     </main>

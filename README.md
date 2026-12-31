@@ -34,6 +34,12 @@ py -3.12 -m venv .venv
 
 Open [the board](http://127.0.0.1:8000/). The seed command is optional and adds 12 labelled read-only examples. Skip it for an empty database. You can rerun it without duplicating items. Local mode uses SQLite, an in-process channel layer and synchronous Celery tasks. No API keys, Node build or running Redis instance are needed.
 
+### Returning to Reclaim
+
+Verify your email once, then use your email address or username and password. A unique username can be typed with different capitalisation. If two existing usernames differ only in case, use the exact spelling or your email. Select **Keep me signed in for 30 days** on a personal device. Without this option, the session lasts 24 hours. Staff sessions retain the shorter limit. Signing out ends the session. Use the same browser profile and website address when returning.
+
+If you did not receive your email, open **Resend verification email** on the sign-in page. For a verified account, **Forgot your password?** sends your username and a reset link valid for one hour. Use a consistent SITE_URL, a persistent database and a stable secret key when deploying.
+
 **Local email appears in the server terminal.** Select Sign in, then Create an account. Copy the complete verification URL from the terminal into your browser, select Verify email, then sign in. Links expire after 24 hours. To request another, use Resend verification email on the sign-in page. The example accounts cannot log in.
 
 Stop with Ctrl+C. To restart, activate the environment and run the last command again. The SQLite database and uploads persist locally.
@@ -69,7 +75,7 @@ Use fictional data while testing. Photos, descriptions, town and item dates on o
 | docs/ | Architecture, data handling, deployment and asset sources |
 | .github/workflows/ | Migration checks and automated tests |
 
-Django 5.2 handles forms, sessions, CSRF and persistence. Django REST Framework exposes public report data. Leaflet renders the Sri Lanka outline without requesting external map tiles. Channels delivers chat updates. Redis and Celery support shared messaging and asynchronous matching in the service-based setup.
+Django 5.2 handles forms, sessions, CSRF and persistence. Django REST Framework exposes public report data. Leaflet displays OpenStreetMap tiles above a bundled local map of Sri Lanka. Channels delivers chat updates. Redis and Celery support shared messaging and asynchronous matching in the service-based setup.
 
 ## Tests and code checks
 
@@ -88,3 +94,7 @@ The tests cover email activation, login throttling, hidden reports, API privacy,
 - [Architecture, API and matching](docs/ARCHITECTURE.md)
 - [Docker setup and production checklist](docs/DEPLOYMENT.md)
 - [Assets and credits](docs/ASSETS.md)
+
+### Vercel design previews
+
+When VERCEL_ENV is preview, the WSGI and ASGI entry points isolate the preview from the production configuration. The design preview uses the repository's 12 fictional examples, serves local assets and allows only read-only pages. Sign-in, registration and recovery forms are disabled. The Vercel deployment and branch hostnames must be available through VERCEL_URL and VERCEL_BRANCH_URL. Test account operations separately in a configured staging environment.

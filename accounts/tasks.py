@@ -26,7 +26,7 @@ def verification(pk):
     link = settings.SITE_URL + reverse("confirm", args=[token])
     send_mail(
         "Verify your Reclaim account",
-        f"Confirm your email within 24 hours.\n{link}",
+        f"Welcome to Reclaim. Open the link below within 24 hours and select Verify email. You only need to do this once. Then sign in with your email and password. If you did not register, ignore this message.\n{link}",
         settings.DEFAULT_FROM_EMAIL,
         [user.email],
     )

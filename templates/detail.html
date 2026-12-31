@@ -1,9 +1,23 @@
 {% extends "base.html" %}
+{% load static %}
+{% block head %}
+  <link rel="stylesheet" href="{% static 'leaflet/leaflet.css' %}">
+  <script defer src="{% static 'leaflet/leaflet.js' %}"></script>
+  <script defer src="{% static 'atlas.js' %}"></script>
+  <script defer src="{% static 'cartography.js' %}"></script>
+  <script defer src="{% static 'item.js' %}"></script>
+{% endblock %}
 {% block title %}{{ item.title }}{% endblock %}
 {% block content %}
+  {{ towns|json_script:"towns" }}
+  <div class="wrap trail"><a href="{% url 'home' %}">All reports</a> / <a href="{% url 'home' %}?category={{ item.category|urlencode }}">{{ item.category }}</a> / {{ item.title }}</div>
   <div class="wrap detail">
-    <section>
-      <div class="big">{% include "cover.html" %}</div>
+    <section class="photos">
+      <figure>
+        <span class="tack" aria-hidden="true"></span>
+        <div class="big">{% include "cover.html" %}{% if item.photos.all or item.sample %}<button type="button" class="fit-photo" hidden>Show full photo</button>{% endif %}</div>
+
+      </figure>
       {% if item.photos.all|length > 1 %}
         <div class="thumbs">
           {% for photo in item.photos.all %}
@@ -15,20 +29,16 @@
       {% endif %}
     </section>
     <section>
-      <span class="tag {{ item.kind }}"><i></i>{{ item.kind }}</span>
+      <div class="byline"><span class="tag {{ item.kind }}"><i></i>{{ item.kind }}</span> {{ item.date|date:"j M Y" }}{% if item.sample %}<small>Sample report</small>{% endif %}</div>
       <h1>{{ item.title }}</h1>
-      <div class="meta">
-        <svg>
-          <use href="#i-map-pin" />
-        </svg>{{ item.town }}
-        <svg>
-          <use href="#i-calendar-days" />
-        </svg>{{ item.date|date:"F j, Y" }}
-      </div>
-      <p>{{ item.category }} · {{ item.colour }}</p>
-      <p>{{ item.description }}</p>
+      <div class="facts">{{ item.category }} · {{ item.colour }}</div>
+      <p class="description">{{ item.description }}</p>
+      {% if point %}
+      <div class="mapHeading"><b>{{ item.town }}</b><span>Approximate town centre</span></div>
+      <div class="localMap" aria-label="Map of {{ item.town }}" data-town="{{ item.town }}"></div>
+      {% else %}<p>No mapped town supplied.</p>{% endif %}
       {% if item.sample %}
-        <div class="box"><b>Sample report</b><p>This example shows how a listing looks. Create a real report to receive responses and match suggestions.</p><a href="{% url 'create' %}">Report an item</a></div>
+        <div class="reply"><a class="btn" href="{% url 'create' %}?kind={% if item.kind == 'Lost' %}Found{% else %}Lost{% endif %}">Report {% if item.kind == 'Lost' %}a found{% else %}a lost{% endif %} item</a><button class="text" data-open="safety">Safety guide</button></div>
       {% elif item.owner == user %}
         <p>Status: {% if item.hidden %}Hidden by moderator{% else %}{{ item.state|capfirst }}{% endif %}</p>
         <details>
@@ -66,12 +76,14 @@
           <details><summary>Close report</summary><p>This unlists the item permanently and closes pending responses.</p><form method="post" action="{% url 'close' item.pk %}">{% csrf_token %}<button>Confirm closure</button></form></details>
         {% endif %}
       {% elif not user.is_authenticated %}
-        <a class="btn" href="{% url 'login' %}?next={{ request.path }}">Sign in to respond</a>
+        <div class="reply">
+          <a class="btn" href="{% url 'login' %}?next={{ request.path }}">Sign in to respond</a>
+        </div>
       {% elif claim %}
         <div class="box"><b>Response {{ claim.status }}</b>{% if claim.status == "approved" or claim.status == "returned" %}<p>{{ item.handover }}</p><a href="{% url 'thread' claim.pk %}">Private chat</a>{% endif %}</div>
       {% elif item.state == "open" and not item.hidden %}
-        <div class="box"><h2>{% if item.kind == "Lost" %}Found this item?{% else %}Is this yours?{% endif %}</h2><p>Your answer goes to the reporter. Avoid sharing personal data or payment information. You can respond once.</p>
-          <form method="post" action="{% url 'submit' item.pk %}">{% csrf_token %}<label>{{ item.question }}<textarea rows="3" name="answer" minlength="5" maxlength="500" required></textarea></label><button>Send response</button></form></div>
+        <details class="box answer"><summary>Respond to this report</summary><h2>{% if item.kind == "Lost" %}Found this item?{% else %}Is this yours?{% endif %}</h2>
+          <form method="post" action="{% url 'submit' item.pk %}">{% csrf_token %}<label>{{ item.question }}<textarea rows="3" name="answer" aria-describedby="response-hint" minlength="5" maxlength="500" required></textarea></label><small id="response-hint">One reply per report. Keep personal and payment details private.</small><button>Send response</button></form></details>
       {% endif %}
       {% if user.is_authenticated and item.owner != user and not item.sample %}
         <details><summary>Report suspicious activity</summary><form method="post" action="{% url 'flag' item.pk %}">{% csrf_token %}<label>Reason<textarea name="reason" minlength="5" maxlength="400" required></textarea></label><button>Send to moderators</button></form></details>

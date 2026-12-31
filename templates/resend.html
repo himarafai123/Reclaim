@@ -1,0 +1,9 @@
+<details class="resend" {% if resend or form.errors %}open{% endif %}>
+  <summary>Resend verification email</summary>
+  <p>Check your spam folder first. You can request another link every five minutes.</p>
+  <form method="post" action="{% url 'resend' %}">
+    {% if preview %}<fieldset disabled class="demoFields">{% else %}{% csrf_token %}{% endif %}
+    <label for="resend-address">Account email</label>
+    <div class="send"><input id="resend-address" type="email" name="email" autocomplete="email" required value="{{ address|default:'' }}"><button>Send link</button></div>
+  {% if preview %}</fieldset>{% endif %}</form>
+</details>

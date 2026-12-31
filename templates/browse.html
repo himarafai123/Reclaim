@@ -3,29 +3,37 @@
 {% block head %}
   <link rel="stylesheet" href="{% static 'leaflet/leaflet.css' %}">
   <script defer src="{% static 'leaflet/leaflet.js' %}"></script>
+  <script defer src="{% static 'atlas.js' %}"></script>
+  <script defer src="{% static 'cartography.js' %}"></script>
+  <script defer src="{% static 'item.js' %}"></script>
+  <script defer src="{% static 'nearby.js' %}?v=4"></script>
 {% endblock %}
 {% block content %}
+  <dialog id="sheet" aria-label="Item details"><button type="button" class="close" aria-label="Close">×</button><div id="itemBody"></div></dialog>
   <section class="hero">
     <div class="wrap">
-      <div class="eyebrow"><span></span>Sri Lanka’s lost &amp; found</div>
-      <h1>Find what’s missing.</h1>
-      <p>Lost something or found an item? Start your search here.</p>
-      <form class="search" id="search" action="{% url 'home' %}">
+      <h1>Lost &amp; found in Sri&nbsp;Lanka</h1>
+      <form class="search" id="search" action="/#reports">
         <label>
           <svg>
             <use href="#i-search" />
           </svg><input name="q"
                        value="{{ request.GET.q }}"
-                       placeholder="Search items"
+                       placeholder="What are you looking for?"
                        maxlength="90"
                        aria-label="Search items">
         </label>
         <label class="place"><svg><use href="#i-map-pin" /></svg><select name="town" aria-label="Town"><option value="">All locations</option>{% for town in towns %}<option {% if request.GET.town == town %}selected{% endif %}>{{ town }}</option>{% endfor %}</select></label>
         <button>Search</button>
       </form>
+      <div class="paths">
+        <a href="{% url 'create' %}?kind=Lost"><svg><use href="#i-search"/></svg>I lost something</a>
+        <a href="{% url 'create' %}?kind=Found"><svg><use href="#i-plus"/></svg>I found something</a>
+      </div>
     </div>
   </section>
-  <section class="wrap board">
+  <section class="wrap board" id="reports">
+    <div class="heading"><h2>{% if request.GET.q or request.GET.kind or request.GET.category or request.GET.town %}Search results{% else %}Recent reports{% endif %}</h2><span>{{ page.paginator.count }} item{{ page.paginator.count|pluralize }}</span></div>
     <div class="tools">
       <div class="tabs">
         <button name="kind"
@@ -43,17 +51,7 @@
       </div>
       <div class="right">
         <button class="ghost" aria-label="Filters" data-open="filters"><svg><use href="#i-sliders-horizontal" /></svg>Filters{% if request.GET.category or request.GET.sort %} on{% endif %}</button>
-        <div class="switch">
-          <button class="active" id="gridButton" aria-label="Grid view">
-            <svg>
-              <use href="#i-layout-grid" />
-            </svg>
-          </button><button id="mapButton" aria-label="Map view">
-            <svg>
-              <use href="#i-map" />
-            </svg>
-          </button>
-        </div>
+        <a class="ghost" aria-label="Map" href="#nearby"><svg><use href="#i-map"/></svg>View map</a>
       </div>
     </div>
     <dialog id="filters">
@@ -74,12 +72,31 @@
            name="kind"
            value="{{ request.GET.kind }}"
            id="kind">
-    <div class="heading"><h2>{% if request.GET.q or request.GET.kind or request.GET.category or request.GET.town %}Search results{% else %}Recent reports{% endif %}</h2><span>{{ page.paginator.count }} item{{ page.paginator.count|pluralize }}</span></div>
-    <div id="mapView" hidden><div id="map" data-url="{% static 'island.json' %}"></div><p>Showing approximate town centres for this page. Reports without a mapped town remain in grid view.</p></div>
     <div class="grid" id="grid">
       {% for item in page %}{% include "card.html" %}{% empty %}<div class="empty"><h2>No matching reports</h2><p>Try another location or post a report so someone can find you.</p><a href="/" class="ghost">Clear filters</a></div>{% endfor %}
     </div>
     {% include "pagination.html" %}
+  </section>
+  <section class="wrap area" id="nearby">
+    <h2>Reports by town</h2>
+    <p>Select a marker to see reports. Locations are approximate.</p>
+    <div class="controls">
+      <select id="centre" aria-label="Map centre"><option value="">All Sri Lanka</option>{% for name,point in towns.items %}{% if point %}<option>{{ name }}</option>{% endif %}{% endfor %}</select>
+      <button id="locate"><svg><use href="#i-map-pin"/></svg>Use my location</button>
+      <select id="radius" aria-label="Distance from selected centre" disabled><option value="0">Any distance</option><option value="5">Within 5 km</option><option value="15">Within 15 km</option><option value="50">Within 50 km</option></select>
+    </div>
+    <div class="mapLayout"><div id="map"></div><aside id="mappedItems"><h3>On the map</h3><div id="nearList"></div></aside></div><p role="status" id="mapStatus"></p>
+    <div id="places"></div>
+    {{ geometry|json_script:"outline" }}
+    {{ totals|json_script:"totals" }}
     {{ towns|json_script:"towns" }}
   </section>
+  <section id="guide"><div class="wrap">
+    <h2>How it works</h2>
+    <div class="steps">
+      <article><span>01</span><h3>Check local reports</h3><p>Search by item, colour or town. You can browse without signing in.</p></article>
+      <article><span>02</span><h3>Post or make a claim</h3><p>Sign in to report an item or respond to a match. Keep a distinctive detail private to help verify ownership.</p></article>
+      <article><span>03</span><h3>Arrange a safe return</h3><p>Use private messages to confirm the details. Meet at a staffed public place and bring a friend.</p><button class="text" data-open="safety">Read the safety guide</button></article>
+    </div>
+  </div></section>
 {% endblock %}

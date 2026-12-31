@@ -1,2 +1,11 @@
 {% extends "base.html" %}
-{% block content %}<section class="panel"><h2>{{ title }}</h2><p>{{ body }}</p><a href="{% url 'login' %}">Sign in</a></section>{% endblock %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="credentials mailStep">
+  <h1>{{ title }}</h1>
+  {% if address %}<strong>{{ address }}</strong>{% endif %}
+  <p>{{ body }}</p>
+  {% if resend %}{% include "resend.html" %}{% endif %}
+  <a class="btn" href="{% url 'login' %}">{% if resend %}Sign in after verification{% else %}Sign in{% endif %}</a>
+</section>
+{% endblock %}

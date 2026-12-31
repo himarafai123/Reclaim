@@ -1,0 +1,32 @@
+.access{display:grid;grid-template-columns:1fr 1fr;max-width:1000px;gap:7%;margin:clamp(24px,5vh,54px) auto;align-items:center}
+.credentials{min-width:0;font-size:15px}
+.credentials h1{font-size:clamp(31px,3.1vw,43px);margin-bottom:10px}
+.credentials p{margin:6px 0 13px;color:#496057}
+.credentials label{margin:0 0 4px;font-size:14px}
+.field{position:relative;margin-top:12px}
+.credentials input:not([type=checkbox]){display:block;width:100%;height:43px;border-radius:6px;background:white;padding:0 12px;font-size:16px}
+.credentials input[type=password],.credentials input.revealed{padding-right:70px}
+.credentials .remember{display:flex;align-items:center;gap:9px;margin:15px 0 8px;cursor:pointer;font-weight:400}
+.remember input{appearance:auto;margin:0;width:17px;height:17px;min-height:0;accent-color:#165540}
+.credentials a:not(.btn){text-decoration:underline;text-underline-offset:3px;font-weight:600}
+.credentials .forgot{font-size:14px}
+.credentials small{display:block;margin:4px 0;font-size:13px;color:#546b60}
+.credentials .submit{width:100%;margin:16px 0 3px}
+.credentials .switchAccount{text-align:center;margin:12px 0}
+.credentials details{margin-top:14px;padding:12px 0;font-size:14px}
+.credentials summary{font-weight:600}
+.credentials .send{display:flex;gap:8px}
+.send input{min-width:0}
+.send button{margin:0}
+.credentials .showPassword{position:absolute;right:3px;top:28px;height:37px;min-height:0;padding:0 10px;font-size:13px;color:#165540;background:white;margin:0}
+.credentials .errorlist{list-style:none;margin:7px 0;padding:0;color:#963518;font-size:14px}
+.credentials input[aria-invalid=true]{border-color:#963518}
+.rail{align-self:stretch;min-height:415px;position:relative;isolation:isolate;background:#f3f2e5;overflow:hidden;padding:36px 32px;border-radius:8px}
+.rail:before{position:absolute;content:"";inset:auto 0 0;height:59%;background:url(scene.svg) right bottom/cover;z-index:-1;mask-image:linear-gradient(transparent,#000 25%)}
+.rail h2{font-size:32px;max-width:350px}
+.rail p{color:#375a4d;max-width:350px;line-height:1.55;margin-bottom:200px}
+.mailStep{margin:8vh auto;width:min(90%,485px)}
+.mailStep .btn{margin-top:10px}
+@media(max-width:850px){.access{display:block;max-width:475px;margin:24px auto}.rail{display:none}}
+@media(prefers-reduced-motion:reduce){.rail:before{background-image:url(still.svg)}}
+.demoFields{border:0;padding:0;margin:0;min-width:0}

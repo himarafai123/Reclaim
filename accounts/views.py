@@ -1,5 +1,6 @@
 import logging
 
+from django import forms
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
@@ -36,8 +37,17 @@ class Signup(UserCreationForm):
         model = User
         fields = ("username", "email")
 
+    def clean_username(self):
+        value = super().clean_username()
+        if "@" in value:
+            raise forms.ValidationError("Choose a username without an @ sign. Enter your email separately.")
+        return value
+
     def clean_email(self):
-        return self.cleaned_data["email"].lower()
+        value = self.cleaned_data["email"].lower()
+        if User.objects.filter(email__iexact=value).exists():
+            raise forms.ValidationError("This email is already registered. Sign in, resend verification or reset your password.")
+        return value
 
 
 @require_http_methods(["GET", "POST"])
@@ -58,9 +68,9 @@ def signup(request):
                     request,
                     "message.html",
                     {
-                        "title": "Account created",
-                        "body": "We couldn't send your verification email. "
-                        "Use Resend verification email on the sign-in page later.",
+                        "title": "Email delivery failed", "resend": True, "address": user.email,
+                        "body": "Your account was saved, but the email could not be sent. "
+                        "Try again below. You do not need to register again.",
                     },
                     status=503,
                 )
@@ -68,12 +78,12 @@ def signup(request):
                 request,
                 "message.html",
                 {
-                    "title": "Check your email",
-                    "body": "Open the verification link within 24 hours to activate your account.",
+                    "title": "Check your email", "resend": True, "address": user.email,
+                    "body": "Open the email from Reclaim within 24 hours. Follow the link, select Verify email, then sign in. You only need to verify once.",
                 },
             )
     return render(
-        request, "form.html", {"form": form, "title": "Create account", "signup": True}
+        request, "account.html", {"form": form, "title": "Create account", "signup": True}
     )
 
 
@@ -88,7 +98,7 @@ def confirm(request, token):
             "message.html",
             {
                 "title": "Invalid or expired link",
-                "body": "Request a new link on the sign-in page.",
+                "body": "Already verified? Sign in below. Otherwise, request a fresh link.", "resend": True,
             },
             status=400,
         )
@@ -96,9 +106,9 @@ def confirm(request, token):
         user.is_active = True
         user.pending = False
         user.save(update_fields=["is_active", "pending"])
-        messages.success(request, "Email verified. You can now sign in.")
+        messages.success(request, "Email verified. Sign in with your email or username and password.")
         return redirect("login")
-    return render(request, "form.html", {"title": "Verify email"})
+    return render(request, "account.html", {"title": "Verify email", "confirming": True, "address": email})
 
 
 @require_POST
@@ -110,7 +120,7 @@ def resend(request):
     ).first()
     if user and not user.is_staff and cache.add(f"resend:{user.pk}", True, 300):
         send_verification(user.pk)
-    messages.info(request, "If verification is pending, check your email.")
+    messages.info(request, "If your account needs verification, check your inbox and spam folder. Allow five minutes between requests.")
     return redirect("login")
 
 
